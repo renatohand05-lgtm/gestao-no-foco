@@ -12,6 +12,8 @@ export type PainelDados = {
   os: unknown[][];
   desp: unknown[][];
   notas: unknown[][];
+  /** Recebimentos do Controle de Caixa: [data, forma, valor, documento, cliente]. */
+  caixa?: unknown[][];
   cli: unknown[][];
   veic: unknown[][];
   serv: unknown[][];
@@ -88,6 +90,7 @@ export async function loadPainelDados(
     os: asRows(real.os),
     desp: asRows(real.desp),
     notas: asRows(real.notas),
+    caixa: asRows(real.caixa),
     cli: asRows(real.cli),
     veic: asRows(real.veic),
     serv: asRows(real.serv),

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { PortalExecutivoShell } from "@/components/portal-executivo/portal-executivo-shell";
 import { VeiculoCatalogoProvider } from "@/components/veiculos/catalogo-context";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { hasConfirmedBillingAccess } from "@/lib/billing/access-gate";
@@ -18,6 +19,8 @@ import {
   isPlatformPartner,
 } from "@/lib/platform/platform-access-service";
 import { getPlanSimulationSlug } from "@/lib/platform/plan-simulation";
+import { resolvePortalLinkGroups } from "@/lib/portal-executivo/links";
+import { usesExecutivePortal } from "@/lib/portal-executivo/portal";
 import { getSegmentUiCopy } from "@/lib/segments/copy.ts";
 import { createClient } from "@/lib/supabase/server";
 import { getUserTenants, requireTenant } from "@/lib/tenants";
@@ -82,6 +85,34 @@ export default async function TenantLayout({
     segmentVersion: tenant.segment_version,
     segmentConfig: tenant.segment_config,
   }).automotiveWorkflow;
+
+  // Portal executivo (ex.: Bem Vindo Car): menu e estrutura do painel executivo no portal inteiro.
+  // Demais empresas seguem com o portal padrão abaixo, sem alteração.
+  if (usesExecutivePortal(tenant)) {
+    const portalGroups = await resolvePortalLinkGroups(tenant);
+    return (
+      <VeiculoCatalogoProvider ativo={catalogoVeiculos}>
+        <PortalExecutivoShell
+          tenantSlug={tenant.slug}
+          tenantName={tenant.name}
+          logoUrl={tenant.logo_url ?? null}
+          segment={tenant.segment}
+          groups={portalGroups}
+          aiAssistantUnlocked={
+            planSimulation?.aiAssistantUnlocked ?? aiAssistantUnlocked
+          }
+          planSimulationName={planSimulation?.planName ?? null}
+          user={{
+            email: profile?.email,
+            name: profile?.name ?? undefined,
+            avatarUrl: profile?.avatarUrl ?? undefined,
+          }}
+        >
+          {children}
+        </PortalExecutivoShell>
+      </VeiculoCatalogoProvider>
+    );
+  }
 
   return (
     <VeiculoCatalogoProvider ativo={catalogoVeiculos}>

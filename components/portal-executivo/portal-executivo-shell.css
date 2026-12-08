@@ -1,0 +1,25 @@
+/*
+ * Portal executivo — estrutura do painel HTML da Bem Vindo Car aplicada ao portal inteiro.
+ * O menu e o fundo reaproveitam o CSS do painel (.pe-root); o conteúdo das demais telas
+ * fica FORA de .pe-root para não herdar o reset (margin/padding) do painel.
+ */
+.px-shell{position:relative;display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh;background:#0a1428}
+.px-shell .px-bg.pe-root{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;min-height:0;background:#0a1428}
+.px-shell .px-aside.pe-root{position:sticky;inset:auto;top:0;height:100vh;min-height:0;z-index:30;overflow:visible;background:transparent}
+.px-shell .px-aside.pe-root .side{height:100vh}
+.px-shell .px-main{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.px-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:rgba(8,18,38,.6);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-bottom:1px solid rgba(255,255,255,.09)}
+.px-top .px-eyebrow{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a7b3c8}
+.px-top .px-live{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 0 4px rgba(48,209,88,.18)}
+.px-top .px-spacer{flex:1}
+.px-menu{display:none;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f5f7fb;font-size:18px;cursor:pointer;place-items:center}
+.px-content{flex:1;min-width:0}
+@media(max-width:1100px){
+  .px-shell{grid-template-columns:minmax(0,1fr)}
+  .px-shell .px-aside.pe-root{position:static;height:0;overflow:visible}
+  .px-shell .px-aside.pe-root .side{position:fixed;left:0;top:0;width:280px;height:100vh;z-index:40;transform:translateX(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .px-shell .px-aside.pe-root .side{background:rgba(8,18,38,.97)}
+  .px-shell .px-aside.pe-root .side.open{transform:none}
+  .px-scrim{position:fixed;inset:0;z-index:25;background:rgba(2,6,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .px-menu{display:inline-grid}
+}

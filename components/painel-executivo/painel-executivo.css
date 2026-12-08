@@ -197,3 +197,6 @@
 .pe-root .pe-back:hover{color:var(--text);background:rgba(255,255,255,.08)}
 .pe-root .pe-empty{position:relative;z-index:1;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:32px}
 .pe-root .pe-empty .card{max-width:520px;text-align:center}
+
+/* Links do menu para outras telas do portal (portal executivo) */
+.pe-root a.nav{text-decoration:none}

@@ -11,6 +11,8 @@ import {
   carregarPainelRecorrencia,
   temCarteiraRecorrente,
 } from "@/lib/painel-recorrencia/loader";
+import { resolvePortalLinkGroups } from "@/lib/portal-executivo/links";
+import { usesExecutivePortal } from "@/lib/portal-executivo/portal";
 import { hasExecutiveDashboardAccess } from "@/lib/rbac/executive-access";
 import { requireTenant } from "@/lib/tenants";
 
@@ -22,10 +24,10 @@ export default async function PainelExecutivoPage({
   searchParams,
 }: {
   params: Promise<{ tenant: string }>;
-  searchParams: Promise<{ versao?: string }>;
+  searchParams: Promise<{ versao?: string; v?: string }>;
 }) {
   const { tenant: slug } = await params;
-  const { versao } = await searchParams;
+  const { versao, v } = await searchParams;
   const tenant = await requireTenant(slug);
 
   const permissions = await resolveTenantNavPermissions(tenant);
@@ -82,12 +84,18 @@ export default async function PainelExecutivoPage({
     );
   }
 
+  // Portal executivo: o painel é a tela inicial; o menu leva às demais telas (tributário, despesas, notas…).
+  const portalExecutivo = usesExecutivePortal(tenant);
+  const extras = portalExecutivo ? await resolvePortalLinkGroups(tenant) : undefined;
+
   return (
     <PainelExecutivo
       dados={dados}
       nome={tenant.name}
       logoUrl={tenant.logo_url ?? null}
-      voltarHref={`/${slug}/dashboard`}
+      voltarHref={portalExecutivo ? null : `/${slug}/dashboard`}
+      extras={extras}
+      view={v}
     />
   );
 }

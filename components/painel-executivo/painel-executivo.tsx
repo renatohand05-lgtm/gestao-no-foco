@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 
 import type { PainelDados } from "@/lib/painel-executivo/build-data";
+import type { PainelMenuGroup } from "@/lib/painel-executivo/engine";
 
 import "./painel-executivo.css";
 import { painelShellHtml } from "./painel-shell-html";
@@ -11,7 +13,12 @@ type Props = {
   dados: PainelDados;
   nome: string;
   logoUrl: string | null;
-  voltarHref: string;
+  /** `null` esconde o "Voltar ao portal" (portal executivo). */
+  voltarHref: string | null;
+  /** Grupos de links para as demais telas do portal (tributário, despesas, notas, sistema). */
+  extras?: PainelMenuGroup[];
+  /** Tela aberta ao entrar (id de uma das telas do painel). */
+  view?: string;
 };
 
 /**
@@ -20,7 +27,21 @@ type Props = {
  * da Bem Vindo Car. Renderiza em tela cheia por cima do shell do portal; o botão
  * "Voltar ao portal" devolve ao sistema.
  */
-export function PainelExecutivo({ dados, nome, logoUrl, voltarHref }: Props) {
+export function PainelExecutivo({
+  dados,
+  nome,
+  logoUrl,
+  voltarHref,
+  extras,
+  view,
+}: Props) {
+  const router = useRouter();
+  // `extras` chega do servidor como objeto novo a cada render: compara pelo conteúdo para não remontar o painel.
+  const extrasKey = JSON.stringify(extras ?? []);
+  const stableExtras = useMemo(
+    () => JSON.parse(extrasKey) as PainelMenuGroup[],
+    [extrasKey],
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const html = useMemo(
     () => painelShellHtml({ nome, logoUrl, voltarHref }),
@@ -39,14 +60,18 @@ export function PainelExecutivo({ dados, nome, logoUrl, voltarHref }: Props) {
         import("@/lib/painel-executivo/engine"),
       ]);
       if (cancelled) return;
-      dispose = mountPainel(root, dados, Chart);
+      dispose = mountPainel(root, dados, Chart, {
+        extras: stableExtras,
+        view,
+        navigate: (href) => router.push(href),
+      });
     })();
 
     return () => {
       cancelled = true;
       dispose?.();
     };
-  }, [dados]);
+  }, [dados, stableExtras, view, router]);
 
   return (
     <div

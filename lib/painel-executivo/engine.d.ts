@@ -11,6 +11,11 @@ export type MountPainelOptions = {
   view?: string;
   /** Navegação para os links extras (ex.: router.push). Sem ela, o link abre normalmente. */
   navigate?: (href: string) => void;
+  /** Troca o mecânico de uma OS na tabela de Lançamentos; sem ela a coluna é somente leitura. */
+  trocarMecanico?: (
+    osCodigo: string,
+    mecanicoNome: string,
+  ) => Promise<{ success: boolean; error?: string; mecanico?: string }>;
 };
 
 /** Monta as telas do Painel Executivo dentro de `root` e devolve a função de limpeza. */

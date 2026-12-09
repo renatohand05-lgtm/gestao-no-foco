@@ -18,6 +18,8 @@ export type PainelDados = {
   veic: unknown[][];
   serv: unknown[][];
   mecs: unknown[][];
+  /** Nomes dos mecânicos ativos — opções da troca de mecânico na tabela de Lançamentos. */
+  mecanicosAtivos?: string[];
   dreBase: unknown[][];
   fluxo: unknown[][];
   ref: string;
@@ -59,7 +61,7 @@ export async function loadPainelDados(
 ): Promise<PainelDados | null> {
   const supabase = await createClient();
 
-  const [dadosRes, planRes, metasRes] = await Promise.all([
+  const [dadosRes, planRes, metasRes, mecsRes] = await Promise.all([
     supabase.rpc("painel_executivo_dados", { p_tenant: tenantId }),
     supabase
       .from("painel_planejamento")
@@ -71,6 +73,13 @@ export async function loadPainelDados(
       .eq("tenant_id", tenantId)
       .is("centro_custo_id", null)
       .is("deleted_at", null),
+    supabase
+      .from("mecanicos" as never)
+      .select("nome_completo")
+      .eq("tenant_id", tenantId)
+      .eq("status", "ativo")
+      .is("deleted_at", null)
+      .order("nome_completo"),
   ]);
 
   if (dadosRes.error || !dadosRes.data) return null;
@@ -95,6 +104,9 @@ export async function loadPainelDados(
     veic: asRows(real.veic),
     serv: asRows(real.serv),
     mecs: asRows(real.mecs),
+    mecanicosAtivos: ((mecsRes.data ?? []) as unknown as Array<{ nome_completo: string | null }>)
+      .map((m) => String(m.nome_completo ?? "").trim())
+      .filter(Boolean),
     dreBase: asRows(real.dreBase),
     fluxo: asRows(real.fluxo),
     ref: typeof real.ref === "string" ? real.ref : "",

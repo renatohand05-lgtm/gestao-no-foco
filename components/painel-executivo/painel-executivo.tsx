@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 
+import type { TrocarMecanicoResultado } from "@/lib/painel-executivo/actions";
 import type { PainelDados } from "@/lib/painel-executivo/build-data";
 import type { PainelMenuGroup } from "@/lib/painel-executivo/engine";
 
@@ -19,6 +20,14 @@ type Props = {
   extras?: PainelMenuGroup[];
   /** Tela aberta ao entrar (id de uma das telas do painel). */
   view?: string;
+  /**
+   * Troca o mecânico de uma OS (código "OS-000393", nome do mecânico). Quando ausente, a coluna
+   * Mecânico da tabela de Lançamentos fica somente leitura.
+   */
+  trocarMecanico?: (
+    osCodigo: string,
+    mecanicoNome: string,
+  ) => Promise<TrocarMecanicoResultado>;
 };
 
 /**
@@ -34,6 +43,7 @@ export function PainelExecutivo({
   voltarHref,
   extras,
   view,
+  trocarMecanico,
 }: Props) {
   const router = useRouter();
   // `extras` chega do servidor como objeto novo a cada render: compara pelo conteúdo para não remontar o painel.
@@ -43,6 +53,10 @@ export function PainelExecutivo({
     [extrasKey],
   );
   const rootRef = useRef<HTMLDivElement>(null);
+  // A action chega como referência nova a cada render do servidor: guarda a última sem remontar o painel.
+  const trocarMecanicoRef = useRef(trocarMecanico);
+  trocarMecanicoRef.current = trocarMecanico;
+  const podeTrocarMecanico = Boolean(trocarMecanico);
   const html = useMemo(
     () => painelShellHtml({ nome, logoUrl, voltarHref }),
     [nome, logoUrl, voltarHref],
@@ -64,6 +78,12 @@ export function PainelExecutivo({
         extras: stableExtras,
         view,
         navigate: (href) => router.push(href),
+        trocarMecanico: podeTrocarMecanico
+          ? (os, mecanico) =>
+              trocarMecanicoRef.current
+                ? trocarMecanicoRef.current(os, mecanico)
+                : Promise.resolve({ success: false, error: "Sem permissão." })
+          : undefined,
       });
     })();
 
@@ -71,7 +91,7 @@ export function PainelExecutivo({
       cancelled = true;
       dispose?.();
     };
-  }, [dados, stableExtras, view, router]);
+  }, [dados, stableExtras, view, router, podeTrocarMecanico]);
 
   return (
     <div

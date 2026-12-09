@@ -6,7 +6,9 @@ import { PainelExecutivo } from "@/components/painel-executivo/painel-executivo"
 import { PainelRecorrenciaView } from "@/components/painel-recorrencia/painel-recorrencia";
 import { resolveTenantNavPermissions } from "@/lib/navigation/resolve-nav-auth";
 import { loadPainelAgenciaDados } from "@/lib/painel-agencia/build-data";
+import { trocarMecanicoOsAction } from "@/lib/painel-executivo/actions";
 import { loadPainelDados } from "@/lib/painel-executivo/build-data";
+import { podeTrocarMecanicoOs } from "@/lib/painel-executivo/mecanico-permissao";
 import {
   carregarPainelRecorrencia,
   temCarteiraRecorrente,
@@ -87,6 +89,8 @@ export default async function PainelExecutivoPage({
   // Portal executivo: o painel é a tela inicial; o menu leva às demais telas (tributário, despesas, notas…).
   const portalExecutivo = usesExecutivePortal(tenant);
   const extras = portalExecutivo ? await resolvePortalLinkGroups(tenant) : undefined;
+  // Quem pode atribuir mecânico na OS também pode trocá-lo direto na tabela de Lançamentos.
+  const podeTrocarMecanico = await podeTrocarMecanicoOs(tenant.id, tenant.role);
 
   return (
     <PainelExecutivo
@@ -96,6 +100,9 @@ export default async function PainelExecutivoPage({
       voltarHref={portalExecutivo ? null : `/${slug}/dashboard`}
       extras={extras}
       view={v}
+      trocarMecanico={
+        podeTrocarMecanico ? trocarMecanicoOsAction.bind(null, slug) : undefined
+      }
     />
   );
 }

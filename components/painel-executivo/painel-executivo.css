@@ -220,3 +220,44 @@
 .pe-root .mecmsg{font-size:12px;font-weight:600;margin-left:10px}
 .pe-root .mecmsg.ok{color:#30d158}
 .pe-root .mecmsg.err{color:#ff453a}
+
+/* Notas Google */
+.pe-root .gg-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pe-root .gg-seg{display:flex;padding:3px;border-radius:12px;background:rgba(118,118,128,.18);border:1px solid var(--stroke)}
+.pe-root .gg-seg button{border:none;background:none;color:var(--text-2);font:600 12.5px var(--font);padding:7px 13px;border-radius:9px;cursor:pointer;transition:background .2s,color .2s}
+.pe-root .gg-seg button.on{color:#0a1428;background:linear-gradient(180deg,#ffd43a,#f8c208);box-shadow:0 4px 14px rgba(248,194,8,.35)}
+.pe-root .gg-open{margin-left:auto;font:600 12.5px var(--font);color:#0a1428;background:linear-gradient(180deg,#ffd43a,#f8c208);padding:8px 14px;border-radius:11px;text-decoration:none;box-shadow:0 4px 14px rgba(248,194,8,.3)}
+.pe-root .gg-stars{position:relative;display:inline-block;white-space:nowrap;letter-spacing:2px;line-height:1;font-size:15px;vertical-align:middle}
+.pe-root .gg-s-bg{color:rgba(255,255,255,.2)}
+.pe-root .gg-s-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#f8c208}
+.pe-root .gg-big{display:flex;align-items:center;gap:20px;margin:8px 0 26px}
+.pe-root .gg-big>b{font-size:68px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pe-root .gg-big small{display:block;margin-top:10px;font-size:12.5px;color:var(--text-3)}
+.pe-root .gg-scale{position:relative;height:8px;border-radius:8px;background:rgba(255,255,255,.08);margin:6px 10px 10px}
+.pe-root .gg-scale .gg-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#f8c208;border:3px solid #0a1428;box-shadow:0 0 0 2px #f8c208;transform:translate(-50%,-50%)}
+.pe-root .gg-scale .gg-meta{position:absolute;top:-6px;bottom:-6px;width:2px;background:rgba(255,255,255,.6);transform:translateX(-50%)}
+.pe-root .gg-dr{display:grid;grid-template-columns:34px 1fr 30px;align-items:center;gap:10px;font-size:12.5px;margin-bottom:8px}
+.pe-root .gg-dr b{text-align:right}
+.pe-root .gg-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--stroke)}
+.pe-root .gg-facts small{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:2px}
+.pe-root .gg-facts b{font-size:13.5px}
+.pe-root .gg-sv{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr 26px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:9px}
+.pe-root .gg-sv b{text-align:right}
+.pe-root .gg-flt{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pe-root .gg-flt label{font-size:12.5px;color:var(--text-2);display:flex;gap:6px;align-items:center;cursor:pointer}
+.pe-root .gg-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:start}
+.pe-root .gg-c{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--stroke);border-left:3px solid var(--green)}
+.pe-root .gg-c.neg{border-left-color:var(--red)}
+.pe-root .gg-ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pe-root .gg-tx{margin:10px 0;font-size:13.5px;line-height:1.5;white-space:pre-line}
+.pe-root .gg-tags{display:flex;gap:6px;flex-wrap:wrap}
+.pe-root .gg-resp{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(248,194,8,.07);border:1px solid rgba(248,194,8,.18);font-size:12.5px;color:var(--text-2);line-height:1.45}
+.pe-root .gg-resp small{display:block;color:#f8c208;font-weight:600;margin-bottom:3px;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+@media(max-width:1100px){.pe-root .gg-list{grid-template-columns:1fr}.pe-root .gg-open{margin-left:0}}
+.pe-root .gg-facts.cols{grid-template-columns:repeat(4,1fr)}
+.pe-root .kpi .val.gg-wrap{white-space:normal;font-size:clamp(17px,1.35vw,21px);line-height:1.2;letter-spacing:-.02em}
+.pe-root .gg-last{margin-top:16px;padding-top:14px;border-top:1px solid var(--stroke)}
+.pe-root .gg-last small{display:block;font-size:11.5px;color:var(--text-3)}
+.pe-root .gg-last p{margin:7px 0;font-size:13px;line-height:1.5;color:var(--text)}
+.pe-root .gg-last span{font-size:12px;color:var(--text-3)}
+@media(max-width:700px){.pe-root .gg-facts.cols{grid-template-columns:1fr 1fr}.pe-root .gg-big>b{font-size:52px}}

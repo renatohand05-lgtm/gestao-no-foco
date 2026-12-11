@@ -8,6 +8,14 @@ import { createClient } from "@/lib/supabase/server";
  * - Metas mensais de faturamento vêm do módulo Metas de Vendas do portal (`metas_vendas_mensais`),
  *   então editar uma meta no portal atualiza o painel na hora.
  */
+/** Notas e avaliações da ficha da empresa no Google (aba "Notas Google"). */
+export type PainelGoogle = {
+  /** Histórico da nota: [data, nota, total, meta, nome da ficha, link]. */
+  notas: unknown[][];
+  /** Avaliações: [autor, nota, comentário, data aproximada, texto da data, resposta do dono, serviços, preço, local guide, lida em]. */
+  avaliacoes: unknown[][];
+};
+
 export type PainelDados = {
   os: unknown[][];
   desp: unknown[][];
@@ -18,6 +26,8 @@ export type PainelDados = {
   veic: unknown[][];
   serv: unknown[][];
   mecs: unknown[][];
+  /** Nota e avaliações do Google; a aba "Notas Google" só aparece quando há dados. */
+  google?: PainelGoogle;
   /** Nomes dos mecânicos ativos — opções da troca de mecânico na tabela de Lançamentos. */
   mecanicosAtivos?: string[];
   dreBase: unknown[][];
@@ -61,7 +71,7 @@ export async function loadPainelDados(
 ): Promise<PainelDados | null> {
   const supabase = await createClient();
 
-  const [dadosRes, planRes, metasRes, mecsRes] = await Promise.all([
+  const [dadosRes, planRes, metasRes, mecsRes, ggNotasRes, ggAvalRes] = await Promise.all([
     supabase.rpc("painel_executivo_dados", { p_tenant: tenantId }),
     supabase
       .from("painel_planejamento")
@@ -80,6 +90,20 @@ export async function loadPainelDados(
       .eq("status", "ativo")
       .is("deleted_at", null)
       .order("nome_completo"),
+    supabase
+      .from("painel_google_notas" as never)
+      .select("data, nota, total, meta, nome, link")
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .order("data", { ascending: true }),
+    supabase
+      .from("painel_google_avaliacoes" as never)
+      .select(
+        "autor, nota, comentario, data_aprox, data_texto, resposta_dono, servicos, preco, local_guide, coletado_em",
+      )
+      .eq("tenant_id", tenantId)
+      .is("deleted_at", null)
+      .order("data_aprox", { ascending: false }),
   ]);
 
   if (dadosRes.error || !dadosRes.data) return null;
@@ -127,5 +151,42 @@ export async function loadPainelDados(
     metasMensais,
   };
   for (const k of PLAN_LIST_KEYS) out[k] = asRows(plan.get(k));
+
+  type GgNota = { data: string; nota: number | string; total: number; meta: number | string; nome: string | null; link: string | null };
+  type GgAval = {
+    autor: string;
+    nota: number;
+    comentario: string | null;
+    data_aprox: string;
+    data_texto: string | null;
+    resposta_dono: string | null;
+    servicos: string[] | null;
+    preco: string | null;
+    local_guide: boolean;
+    coletado_em: string;
+  };
+  const ggNotas = ((ggNotasRes.data ?? []) as unknown as GgNota[]).map((r) => [
+    r.data,
+    Number(r.nota),
+    Number(r.total),
+    Number(r.meta),
+    r.nome ?? "",
+    r.link ?? "",
+  ]);
+  const ggAval = ((ggAvalRes.data ?? []) as unknown as GgAval[]).map((r) => [
+    r.autor,
+    Number(r.nota),
+    r.comentario ?? "",
+    r.data_aprox,
+    r.data_texto ?? "",
+    r.resposta_dono ?? "",
+    r.servicos ?? [],
+    r.preco ?? "",
+    r.local_guide,
+    r.coletado_em,
+  ]);
+  if (ggNotas.length > 0 || ggAval.length > 0) {
+    out.google = { notas: ggNotas, avaliacoes: ggAval };
+  }
   return out;
 }
